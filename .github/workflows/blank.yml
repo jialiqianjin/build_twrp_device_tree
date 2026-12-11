@@ -20,7 +20,7 @@ jobs:
     - name: Prepare the environment
       run: |
         sudo apt update
-        sudo apt -y install python2 python3 python3-pip cpio wget
+        sudo apt -y install python2 python3 python3-pip cpio wget aria2
         pip3 install twrpdtgen
         mkdir dt
       
@@ -35,6 +35,8 @@ jobs:
       run: |
         zip -r DeviceTree.zip ./dt
     - name: Upload devicetree to artifact
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
+        name: DeviceTree
         path: DeviceTree.zip
+
