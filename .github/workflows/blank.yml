@@ -3,7 +3,7 @@ name: Make TWRP Device
 on:
   workflow_dispatch:
     inputs:
-      IMG_URL:    
+      IMG_URL:
         description: 'IMG_URL'
         required: true
         default: ''
@@ -12,30 +12,35 @@ jobs:
   build:
     if: github.event.repository.owner.id == github.event.sender.id
     runs-on: ubuntu-latest
-    
+
     steps:
-    - name: Check Out
-      uses: actions/checkout@main
-      
-    - name: Prepare the environment
-      run: |
-        sudo apt update
-        sudo apt -y install python3 python3-pip cpio wget aria2
-        pip3 install twrpdtgen
-        mkdir dt
-      
-    - name: Download boot or recovery img
-      run: |
-        aria2c "${{ github.event.inputs.IMG_URL }}"
-        ls
-    - name: Start build
-      run: |
-        python3 -m twrpdtgen -o dt/ *.img
-    - name: ZIP device tree
-      run: |
-        zip -r DeviceTree.zip ./dt
-    - name: Upload devicetree to artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: DeviceTree
-        path: DeviceTree.zip
+      - name: Check Out
+        uses: actions/checkout@main
+
+      - name: Prepare the environment
+        run: |
+          sudo apt update
+          sudo apt -y install python3 python3-pip cpio wget aria2
+          pip3 install twrpdtgen
+          mkdir -p dt
+
+      - name: Download boot or recovery img
+        run: |
+          aria2c "${{ github.event.inputs.IMG_URL }}"
+          ls
+
+      - name: Start build
+        run: |
+          IMG_FILE=$(ls *.img | head -n1)
+          python3 -m twrpdtgen -o dt/ "$IMG_FILE"
+
+      - name: ZIP device tree
+        run: |
+          zip -r DeviceTree.zip ./dt
+
+      - name: Upload devicetree to artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeviceTree
+          path: DeviceTree.zip
+
